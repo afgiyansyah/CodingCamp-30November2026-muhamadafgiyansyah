@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task 7.2 Verification - Counter and Sorting</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background: #f5f5f5;
+    }
+    #test-output {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 1rem;
+      border-radius: 8px;
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      margin-top: 1rem;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    h1 {
+      color: #333;
+    }
+    .info {
+      background: #fff;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      border-left: 4px solid #4a90e2;
+    }
+    .pass { color: #4ade80; }
+    .fail { color: #f87171; }
+  </style>
+</head>
+<body>
+  <h1>Task 7.2 Verification</h1>
+  <div class="info">
+    <p><strong>Testing Task 7.2:</strong> Task counter and sorting for TodoWidget</p>
+    <p><strong>Requirements:</strong> 5.7, 7.1, 7.2</p>
+    <ul>
+      <li>Counter: display "X/Y selesai" using <code>DashLogic.countDone</code></li>
+      <li>Counter updates after every add/toggle/delete</li>
+      <li>Sort dropdown with two modes: "Abjad" and "Belum selesai dulu"</li>
+      <li>On change, re-render sorted via <code>DashLogic.sortTasks</code></li>
+      <li>Persist selected mode under <code>dash.taskSort</code></li>
+      <li>On load, restore persisted mode and sort accordingly</li>
+    </ul>
+  </div>
+  <div id="test-output">Running tests...</div>
+
+  <!-- Hidden container for the actual app widgets -->
+  <div hidden>
+    <form id="todo-form">
+      <input type="text" id="todo-input">
+      <button type="submit">Tambah</button>
+    </form>
+    <p id="todo-message" hidden></p>
+    <div>
+      <span id="todo-counter">0/0 selesai</span>
+      <select id="todo-sort">
+        <option value="alpha">Abjad (A–Z)</option>
+        <option value="status">Belum selesai dulu</option>
+      </select>
+    </div>
+    <ul id="todo-list"></ul>
+  </div>
+
+  <!-- Load the main app -->
+  <script src="../js/app.js"></script>
+  
+  <!-- Override console to also show in page -->
+  <script>
+    (function() {
+      var output = document.getElementById('test-output');
+      var originalLog = console.log;
+      var originalError = console.error;
+      
+      console.log = function() {
+        originalLog.apply(console, arguments);
+        output.textContent += Array.from(arguments).join(' ') + '\n';
+      };
+      
+      console.error = function() {
+        originalError.apply(console, arguments);
+        output.textContent += '❌ ' + Array.from(arguments).join(' ') + '\n';
+      };
+    })();
+  </script>
+  
+  <!-- Run Task 7.2 specific tests -->
+  <script>
+    (function () {
+      'use strict';
+
+      function runTests() {
+        if (typeof window.DashLogic === 'undefined' ||
+            typeof window.DashLogic.TodoWidget === 'undefined') {
+          console.error('FAIL: DashLogic.TodoWidget not exposed');
+          return;
+        }
+
+        var TodoWidget = window.DashLogic.TodoWidget;
+        var Storage = window.DashLogic.Storage;
+        var DashLogic = window.DashLogic;
+        var KEYS = Storage.KEYS;
+
+        console.log('🧪 Starting Task 7.2 Verification Tests...\n');
+
+        // Clear any existing tasks
+        Storage.set(KEYS.tasks, []);
+        Storage.set(KEYS.sort, 'status'); // default
+        TodoWidget.destroy();
+        TodoWidget.init();
+
+        // Test 1: Counter shows 0/0 initially
+        console.log('Test 1: Counter shows 0/0 initially');
+        var counterEl = document.getElementById('todo-counter');
+        if (!counterEl) {
+          console.error('FAIL: Counter element #todo-counter not found');
+          return;
+        }
+        if (counterEl.textContent !== '0/0 selesai') {
+          console.error('FAIL: Expected "0/0 selesai", got "' + counterEl.textContent + '"');
+          return;
+        }
+        console.log('✅ PASS: Counter shows 0/0 selesai\n');
+
+        // Test 2: Add tasks and verify counter updates
+        console.log('Test 2: Add tasks and verify counter updates');
+        TodoWidget.addTask('Zebra task');
+        TodoWidget.addTask('Apple task');
+        TodoWidget.addTask('Banana task');
+        
+        if (counterEl.textContent !== '0/3 selesai') {
+          console.error('FAIL: Expected "0/3 selesai" after adding 3 tasks, got "' + counterEl.textContent + '"');
+          return;
+        }
+        console.log('✅ PASS: Counter shows 0/3 selesai after adding 3 tasks\n');
+
+        // Test 3: Toggle a task and verify counter updates
+        console.log('Test 3: Toggle done and verify counter updates');
+        var tasks = TodoWidget.getTasks();
+        TodoWidget.toggleDone(tasks[0].id);
+        
+        if (counterEl.textContent !== '1/3 selesai') {
+          console.error('FAIL: Expected "1/3 selesai" after toggling 1 task, got "' + counterEl.textContent + '"');
+          return;
+        }
+        console.log('✅ PASS: Counter shows 1/3 selesai after toggling 1 task\n');
+
+        // Test 4: Toggle another and verify
+        console.log('Test 4: Toggle another task');
+        TodoWidget.toggleDone(tasks[1].id);
+        
+        if (counterEl.textContent !== '2/3 selesai') {
+          console.error('FAIL: Expected "2/3 selesai", got "' + counterEl.textContent + '"');
+          return;
+        }
+        console.log('✅ PASS: Counter shows 2/3 selesai\n');
+
+        // Test 5: Delete a task and verify counter updates
+        console.log('Test 5: Delete a task and verify counter updates');
+        TodoWidget.deleteTask(tasks[2].id);
+        
+        if (counterEl.textContent !== '2/2 selesai') {
+          console.error('FAIL: Expected "2/2 selesai" after deleting 1 task, got "' + counterEl.textContent + '"');
+          return;
+        }
+        console.log('✅ PASS: Counter shows 2/2 selesai after delete\n');
+
+        // Test 6: Verify sort dropdown exists
+        console.log('Test 6: Verify sort dropdown exists');
+        var sortEl = document.getElementById('todo-sort');
+        if (!sortEl) {
+          console.error('FAIL: Sort dropdown #todo-sort not found');
+          return;
+        }
+        if (sortEl.tagName !== 'SELECT') {
+          console.error('FAIL: #todo-sort is not a <select> element');
+          return;
+        }
+        console.log('✅ PASS: Sort dropdown exists\n');
+
+        // Test 7: Verify sort options
+        console.log('Test 7: Verify sort options');
+        var options = sortEl.options;
+        var hasAlpha = false, hasStatus = false;
+        for (var i = 0; i < options.length; i++) {
+          if (options[i].value === 'alpha') hasAlpha = true;
+          if (options[i].value === 'status') hasStatus = true;
+        }
+        if (!hasAlpha || !hasStatus) {
+          console.error('FAIL: Sort dropdown missing "alpha" or "status" options');
+          return;
+        }
+        console.log('✅ PASS: Sort dropdown has "alpha" and "status" options\n');
+
+        // Test 8: Verify default sort mode is "status"
+        console.log('Test 8: Verify default sort mode');
+        var currentSort = TodoWidget.getSort();
+        if (currentSort !== 'status') {
+          console.error('FAIL: Expected default sort "status", got "' + currentSort + '"');
+          return;
+        }
+        if (sortEl.value !== 'status') {
+          console.error('FAIL: Sort dropdown value should be "status", got "' + sortEl.value + '"');
+          return;
+        }
+        console.log('✅ PASS: Default sort mode is "status"\n');
+
+        // Test 9: Add more tasks to test sorting
+        console.log('Test 9: Add tasks for sorting test');
+        // Clear and start fresh
+        Storage.set(KEYS.tasks, []);
+        TodoWidget.destroy();
+        TodoWidget.init();
+        
+        TodoWidget.addTask('Zebra');
+        TodoWidget.addTask('Apple');
+        TodoWidget.addTask('Mango');
+        TodoWidget.addTask('Banana');
+        
+        tasks = TodoWidget.getTasks();
+        // Mark some as done
+        TodoWidget.toggleDone(tasks[0].id); // Zebra done
+        TodoWidget.toggleDone(tasks[2].id); // Mango done
+        
+        console.log('✅ PASS: Added 4 tasks (2 done, 2 not-done)\n');
+
+        // Test 10: Verify status sort (not-done first)
+        console.log('Test 10: Verify status sort (not-done first)');
+        var listEl = document.getElementById('todo-list');
+        var items = listEl.children;
+        if (items.length !== 4) {
+          console.error('FAIL: Expected 4 list items, got ' + items.length);
+          return;
+        }
+        
+        // Status sort should show: Apple, Banana, then Zebra, Mango
+        var firstText = items[0].querySelector('.todo-text').textContent;
+        var secondText = items[1].querySelector('.todo-text').textContent;
+        
+        // Not-done tasks should be first
+        var firstDone = items[0].classList.contains('done');
+        var secondDone = items[1].classList.contains('done');
+        var thirdDone = items[2].classList.contains('done');
+        var fourthDone = items[3].classList.contains('done');
+        
+        if (firstDone || secondDone) {
+          console.error('FAIL: Status sort should show not-done tasks first');
+          return;
+        }
+        if (!thirdDone || !fourthDone) {
+          console.error('FAIL: Status sort should show done tasks last');
+          return;
+        }
+        console.log('✅ PASS: Status sort shows not-done tasks first\n');
+
+        // Test 11: Change to alphabetical sort
+        console.log('Test 11: Change to alphabetical sort');
+        sortEl.value = 'alpha';
+        sortEl.dispatchEvent(new Event('change'));
+        
+        // Give it a moment to re-render
+        setTimeout(function() {
+          if (TodoWidget.getSort() !== 'alpha') {
+            console.error('FAIL: Sort mode not changed to "alpha"');
+            return;
+          }
+          
+          items = listEl.children;
+          var texts = [];
+          for (var i = 0; i < items.length; i++) {
+            texts.push(items[i].querySelector('.todo-text').textContent);
+          }
+          
+          // Should be: Apple, Banana, Mango, Zebra
+          if (texts[0] !== 'Apple' || texts[1] !== 'Banana' || 
+              texts[2] !== 'Mango' || texts[3] !== 'Zebra') {
+            console.error('FAIL: Alpha sort incorrect. Got: ' + texts.join(', '));
+            return;
+          }
+          console.log('✅ PASS: Alphabetical sort works (Apple, Banana, Mango, Zebra)\n');
+
+          // Test 12: Verify sort mode persisted
+          console.log('Test 12: Verify sort mode persisted');
+          var storedSort = Storage.get(KEYS.sort);
+          if (storedSort !== 'alpha') {
+            console.error('FAIL: Sort mode not persisted. Expected "alpha", got "' + storedSort + '"');
+            return;
+          }
+          console.log('✅ PASS: Sort mode persisted to dash.taskSort\n');
+
+          // Test 13: Reload and verify sort mode restored
+          console.log('Test 13: Reload and verify sort mode restored');
+          TodoWidget.destroy();
+          TodoWidget.init();
+          
+          if (TodoWidget.getSort() !== 'alpha') {
+            console.error('FAIL: Sort mode not restored after reload');
+            return;
+          }
+          
+          sortEl = document.getElementById('todo-sort');
+          if (sortEl.value !== 'alpha') {
+            console.error('FAIL: Sort dropdown not restored to "alpha"');
+            return;
+          }
+          
+          // Verify list is still sorted alphabetically
+          listEl = document.getElementById('todo-list');
+          items = listEl.children;
+          texts = [];
+          for (var i = 0; i < items.length; i++) {
+            texts.push(items[i].querySelector('.todo-text').textContent);
+          }
+          
+          if (texts[0] !== 'Apple' || texts[1] !== 'Banana' || 
+              texts[2] !== 'Mango' || texts[3] !== 'Zebra') {
+            console.error('FAIL: List not sorted after reload. Got: ' + texts.join(', '));
+            return;
+          }
+          console.log('✅ PASS: Sort mode restored and applied after reload\n');
+
+          // Test 14: Verify DashLogic.countDone is used
+          console.log('Test 14: Verify DashLogic.countDone works correctly');
+          tasks = TodoWidget.getTasks();
+          var counts = DashLogic.countDone(tasks);
+          if (counts.done !== 2 || counts.total !== 4) {
+            console.error('FAIL: countDone returned incorrect values. Got: ' + 
+                         counts.done + '/' + counts.total);
+            return;
+          }
+          console.log('✅ PASS: DashLogic.countDone returns correct values (2/4)\n');
+
+          // Test 15: Verify DashLogic.sortTasks is used
+          console.log('Test 15: Verify DashLogic.sortTasks works correctly');
+          var sortedAlpha = DashLogic.sortTasks(tasks, 'alpha');
+          var sortedStatus = DashLogic.sortTasks(tasks, 'status');
+          
+          if (sortedAlpha[0].text !== 'Apple') {
+            console.error('FAIL: DashLogic.sortTasks alpha mode incorrect');
+            return;
+          }
+          
+          // Status mode: not-done first
+          if (sortedStatus[0].done !== false || sortedStatus[1].done !== false) {
+            console.error('FAIL: DashLogic.sortTasks status mode incorrect');
+            return;
+          }
+          console.log('✅ PASS: DashLogic.sortTasks works for both modes\n');
+
+          console.log('\n' + '='.repeat(60));
+          console.log('✅ ✅ ✅ ALL TASK 7.2 TESTS PASSED! ✅ ✅ ✅');
+          console.log('='.repeat(60));
+          console.log('\nTask 7.2 Implementation Complete:');
+          console.log('✓ Counter displays "X/Y selesai" using DashLogic.countDone');
+          console.log('✓ Counter updates after every add/toggle/delete');
+          console.log('✓ Sort dropdown with "Abjad" and "Belum selesai dulu" modes');
+          console.log('✓ Sorting uses DashLogic.sortTasks(tasks, mode)');
+          console.log('✓ Sort mode persists under dash.taskSort');
+          console.log('✓ Sort mode restores on load and applies correctly');
+          console.log('✓ Both alpha and status sort modes work correctly');
+        }, 100); // Small delay for DOM update
+
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+          setTimeout(runTests, 100);
+        });
+      } else {
+        setTimeout(runTests, 100);
+      }
+    })();
+  </script>
+</body>
+</html>

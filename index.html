@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="To-Do List Life Dashboard — halaman awal produktivitas pribadi dengan sapaan, timer fokus, daftar tugas, dan tautan cepat.">
+  <title>To-Do List Life Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+
+  <!-- Banner pemberitahuan penyimpanan (Requirement 10.4) -->
+  <div id="storage-notice" class="storage-notice" role="alert" hidden>
+    Penyimpanan tidak tersedia — data tidak akan tersimpan
+  </div>
+
+  <header class="site-header">
+    <!-- Widget: Sapaan (Greeting) — Requirements 1 & 2 -->
+    <section id="greeting-widget" class="widget greeting-widget" aria-label="Sapaan">
+      <div class="greeting-clock">
+        <time id="greeting-time" datetime="">--:--</time>
+        <p id="greeting-date">Memuat tanggal…</p>
+      </div>
+      <div class="greeting-message">
+        <h1 id="greeting-message">Selamat datang</h1>
+        <form id="name-form" class="name-form" hidden>
+          <input
+            type="text"
+            id="name-input"
+            maxlength="30"
+            placeholder="Siapa namamu?"
+            autocomplete="off"
+            aria-label="Nama kamu"
+          >
+          <button type="submit">Simpan</button>
+        </form>
+        <button type="button" id="name-edit" class="name-edit" hidden>ubah</button>
+      </div>
+    </section>
+
+    <!-- Widget: Toggle Tema (Theme) — Requirement 9 -->
+    <button
+      type="button"
+      id="theme-toggle"
+      class="theme-toggle"
+      aria-label="Ganti tema terang atau gelap"
+      title="Ganti tema"
+    >
+      <span class="theme-icon" aria-hidden="true">🌗</span>
+    </button>
+  </header>
+
+  <main class="dashboard-main">
+
+    <!-- Widget: Timer Fokus (Focus Timer) — Requirements 3 & 4 -->
+    <section id="timer-widget" class="widget timer-widget" aria-label="Timer fokus">
+      <h2>Timer Fokus</h2>
+      <p id="timer-display" class="timer-display" role="timer">25:00</p>
+      <div class="timer-controls">
+        <button type="button" id="timer-start">Mulai</button>
+        <button type="button" id="timer-pause">Jeda</button>
+        <button type="button" id="timer-reset">Reset</button>
+      </div>
+      <p id="timer-message" class="timer-message" role="status" hidden></p>
+      <fieldset class="timer-duration">
+        <legend>Durasi (menit)</legend>
+        <div class="duration-options" role="group" aria-label="Pilih durasi timer">
+          <button type="button" class="duration-btn" data-minutes="5">5</button>
+          <button type="button" class="duration-btn" data-minutes="15">15</button>
+          <button type="button" class="duration-btn" data-minutes="25" aria-pressed="true">25</button>
+          <button type="button" class="duration-btn" data-minutes="45">45</button>
+          <button type="button" class="duration-btn" data-minutes="60">60</button>
+        </div>
+      </fieldset>
+    </section>
+
+    <div class="widget-columns">
+
+      <!-- Widget: Daftar Tugas (To-Do List) — Requirements 5, 6 & 7 -->
+      <section id="todo-widget" class="widget todo-widget" aria-label="Daftar tugas">
+        <h2>Daftar Tugas</h2>
+        <form id="todo-form" class="todo-form">
+          <input
+            type="text"
+            id="todo-input"
+            placeholder="Tambah tugas baru…"
+            autocomplete="off"
+            aria-label="Tugas baru"
+          >
+          <button type="submit">Tambah</button>
+        </form>
+        <p id="todo-message" class="todo-message" role="status" aria-live="polite" hidden></p>
+        <div class="todo-toolbar">
+          <span id="todo-counter" class="todo-counter">0/0 selesai</span>
+          <label for="todo-sort">Urutkan:</label>
+          <select id="todo-sort">
+            <option value="alpha">Abjad (A–Z)</option>
+            <option value="status">Belum selesai dulu</option>
+          </select>
+        </div>
+        <ul id="todo-list" class="todo-list"></ul>
+      </section>
+
+      <!-- Widget: Tautan Cepat (Quick Links) — Requirement 8 -->
+      <section id="links-widget" class="widget links-widget" aria-label="Tautan cepat">
+        <h2>Tautan Cepat</h2>
+        <form id="link-form" class="link-form">
+          <input
+            type="text"
+            id="link-name"
+            placeholder="Nama tautan"
+            autocomplete="off"
+            aria-label="Nama tautan"
+          >
+          <input
+            type="url"
+            id="link-url"
+            placeholder="https://contoh.com"
+            autocomplete="off"
+            aria-label="URL tautan"
+          >
+          <button type="submit">Tambah Tautan</button>
+        </form>
+        <p id="link-message" class="link-message" role="status" aria-live="polite" hidden></p>
+        <ul id="links-list" class="links-list"></ul>
+        <p id="links-empty" class="links-empty">Tambahkan tautan pertamamu ⬇</p>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Data tersimpan secara lokal di peramban kamu (Local Storage).</p>
+  </footer>
+
+</body>
+</html>

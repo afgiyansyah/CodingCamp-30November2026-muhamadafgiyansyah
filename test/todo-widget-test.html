@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TodoWidget Smoke Test</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background: #f5f5f5;
+    }
+    #test-output {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 1rem;
+      border-radius: 8px;
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      margin-top: 1rem;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    h1 {
+      color: #333;
+    }
+    .info {
+      background: #fff;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      border-left: 4px solid #4a90e2;
+    }
+  </style>
+</head>
+<body>
+  <h1>TodoWidget Smoke Test</h1>
+  <div class="info">
+    <p><strong>Testing Task 7.1:</strong> Build TodoWidget task CRUD</p>
+    <p>This page loads the full app and runs automated tests on the TodoWidget controller.</p>
+    <p>Open the browser console to see detailed test results.</p>
+  </div>
+  <div id="test-output">Running tests...</div>
+
+  <!-- Hidden container for the actual app widgets (needed for DOM queries) -->
+  <div hidden>
+    <form id="todo-form">
+      <input type="text" id="todo-input">
+      <button type="submit">Tambah</button>
+    </form>
+    <p id="todo-message" hidden></p>
+    <div>
+      <span id="todo-counter">0/0 selesai</span>
+      <select id="todo-sort">
+        <option value="alpha">Abjad (A–Z)</option>
+        <option value="status">Belum selesai dulu</option>
+      </select>
+    </div>
+    <ul id="todo-list"></ul>
+  </div>
+
+  <!-- Load the main app -->
+  <script src="../js/app.js"></script>
+  
+  <!-- Override console to also show in page -->
+  <script>
+    (function() {
+      var output = document.getElementById('test-output');
+      var originalLog = console.log;
+      var originalError = console.error;
+      
+      console.log = function() {
+        originalLog.apply(console, arguments);
+        output.textContent += Array.from(arguments).join(' ') + '\n';
+      };
+      
+      console.error = function() {
+        originalError.apply(console, arguments);
+        output.textContent += '❌ ' + Array.from(arguments).join(' ') + '\n';
+      };
+    })();
+  </script>
+  
+  <!-- Run the smoke test -->
+  <script src="todo-widget.smoke.js"></script>
+</body>
+</html>
